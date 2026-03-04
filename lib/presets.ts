@@ -164,8 +164,8 @@ export const DEFAULT_CHARACTER_POSES: CharacterPose[] = [
     },
     {
         id: 'pose-2',
-        label: 'DE DOS',
-        description: '180°, demi-tour, regard par-dessus l\'épaule droite',
+        label: 'FACE',
+        description: 'de face, en entier, de la tête au pied, tête de trois quart, regard par-dessus l\'épaule droite',
     },
     {
         id: 'pose-3',
