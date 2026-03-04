@@ -5,6 +5,7 @@
 import {
     type OptimizerOptions,
     type OptimizedResult,
+    type CharacterPose,
     OPTICS,
     HUMAN_IMPERFECTIONS,
     INLINE_NEGATIVE_COMMANDS,
@@ -12,6 +13,8 @@ import {
     LANDSCAPE_DETAILS,
     NEON_TEXT_DETAILS,
     UNIVERSAL_NEGATIVE_PROMPT,
+    CHARACTER_INLINE_INSTRUCTIONS,
+    CHARACTER_NEGATIVE_PROMPT,
     STYLE_LABELS,
 } from './presets';
 
@@ -21,7 +24,8 @@ import {
  */
 export function optimizePrompt(
     userInput: string,
-    options: OptimizerOptions
+    options: OptimizerOptions,
+    characterPoses?: CharacterPose[]
 ): OptimizedResult {
     const input = userInput.trim();
     if (!input) {
@@ -30,6 +34,11 @@ export function optimizePrompt(
             negative: '',
             params: { aspectRatio: options.aspectRatio, resolution: options.resolution, style: '' },
         };
+    }
+
+    // --- Character Sheet Mode ---
+    if (options.sceneType === 'character' && characterPoses) {
+        return buildCharacterSheetPrompt(input, characterPoses, options);
     }
 
     const optics = OPTICS[options.sceneType];
@@ -151,4 +160,58 @@ function shuffleArray<T>(array: T[]): T[] {
         [a[i], a[j]] = [a[j], a[i]];
     }
     return a;
+}
+
+// --- Character Sheet Builder ---
+
+function buildCharacterSheetPrompt(
+    userInput: string,
+    poses: CharacterPose[],
+    options: OptimizerOptions
+): OptimizedResult {
+    const parts: string[] = [];
+
+    // 1. Opening — Character description as a 3×2 grid
+    parts.push(
+        `Using this character description, generate a 3×2 grid character sheet (character turnaround / pose sheet) showing the same character in 6 different poses on a uniform neutral grey studio backdrop.`
+    );
+    parts.push(`Character: ${userInput}.`);
+
+    // 2. Each cell description
+    poses.forEach((pose, index) => {
+        parts.push(
+            `Cell ${index + 1} — "${pose.label}": ${pose.description}.`
+        );
+    });
+
+    // 3. Studio lighting & optics
+    const optics = OPTICS['character'];
+    parts.push(
+        `Identical studio lighting in all cells: soft diffused key light from above-left, subtle fill from right, clean shadow separation. Captured with a ${optics.lens} lens, ${optics.aperture}, ${optics.iso}.`
+    );
+
+    // 4. Consistency instructions
+    parts.push(CHARACTER_INLINE_INSTRUCTIONS.join(' '));
+
+    // 5. Grid formatting
+    parts.push(
+        'Thin grey lines between all cells forming a clean 3×2 grid layout. Professional character sheet aesthetic.'
+    );
+
+    // 6. Resolution
+    parts.push(`Format: ${options.resolution} resolution, high dynamic range.`);
+
+    const positive = parts.filter(Boolean).join(' ');
+    const style = STYLE_LABELS['character'];
+
+    return {
+        positive,
+        negative: CHARACTER_NEGATIVE_PROMPT,
+        params: {
+            aspectRatio: options.aspectRatio,
+            resolution: options.resolution,
+            style,
+        },
+        characterPoses: poses,
+    };
 }

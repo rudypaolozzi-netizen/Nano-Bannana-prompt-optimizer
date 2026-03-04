@@ -11,11 +11,36 @@ interface ResultDisplayProps {
 export default function ResultDisplay({ result, mode }: ResultDisplayProps) {
     if (!result || !result.positive) return null;
 
+    const isCharacterSheet = !!(result.characterPoses && result.characterPoses.length > 0);
+
     return (
         <div className="result-container">
             <div className="result-header">
-                <h2 className="result-title">📋 Prompt Optimisé — Nano Banana 2</h2>
+                <h2 className="result-title">
+                    {isCharacterSheet
+                        ? '🧑‍🎨 Character Sheet — Nano Banana 2'
+                        : '📋 Prompt Optimisé — Nano Banana 2'}
+                </h2>
             </div>
+
+            {/* Character Pose Preview Grid */}
+            {isCharacterSheet && result.characterPoses && (
+                <div className="pose-grid-preview">
+                    <h3 className="pose-grid-title">🎭 Aperçu des poses</h3>
+                    <div className="pose-grid">
+                        {result.characterPoses.map((pose, index) => (
+                            <div key={pose.id} className="pose-preview-cell">
+                                <span className="pose-preview-number">{index + 1}</span>
+                                <span className="pose-preview-label">{pose.label}</span>
+                                <span className="pose-preview-desc">{pose.description}</span>
+                            </div>
+                        ))}
+                    </div>
+                    <p className="pose-change-hint">
+                        💡 Vous souhaitez changer une pose ? Modifiez-la dans le formulaire ci-dessus et relancez l&apos;optimisation.
+                    </p>
+                </div>
+            )}
 
             {/* Positive Prompt */}
             <div className="result-block positive">
@@ -65,7 +90,7 @@ export default function ResultDisplay({ result, mode }: ResultDisplayProps) {
                     <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer" className="link-card">
                         <span className="link-icon">🌟</span>
                         <span className="link-name">Gemini</span>
-                        <span className="link-desc">Onglet "Créer une image"</span>
+                        <span className="link-desc">Onglet &quot;Créer une image&quot;</span>
                     </a>
                     <a href="https://app.antigravity.ai" target="_blank" rel="noopener noreferrer" className="link-card">
                         <span className="link-icon">🚀</span>

@@ -5,7 +5,7 @@ import PromptForm from '../components/PromptForm';
 import ResultDisplay from '../components/ResultDisplay';
 import Footer from '../components/Footer';
 import { optimizePrompt } from '../lib/optimizer';
-import type { OptimizerOptions, OptimizedResult } from '../lib/presets';
+import type { OptimizerOptions, OptimizedResult, CharacterPose } from '../lib/presets';
 import type { PromptMode } from '../lib/presets';
 
 export default function Home() {
@@ -15,14 +15,15 @@ export default function Home() {
 
   const handleOptimize = (
     input: string,
-    options: OptimizerOptions
+    options: OptimizerOptions,
+    characterPoses?: CharacterPose[]
   ) => {
     setIsLoading(true);
     setCurrentMode(options.mode);
 
     // Simulate a small delay for UX feel
     setTimeout(() => {
-      const optimized = optimizePrompt(input, options);
+      const optimized = optimizePrompt(input, options, characterPoses);
       setResult(optimized);
       setIsLoading(false);
     }, 600);
@@ -40,7 +41,7 @@ export default function Home() {
         </h1>
         <p className="hero-desc">
           Transformez une idée simple en prompt ultra-optimisé pour la génération
-          d'images avec <strong>Gemini</strong> / <strong>Antigravity</strong>.
+          d&apos;images avec <strong>Gemini</strong> / <strong>Antigravity</strong>.
           <br />
           100 % gratuit. Aucune API requise.
         </p>
@@ -51,7 +52,8 @@ export default function Home() {
         <span className="pill">📷 Mathématiques optiques</span>
         <span className="pill">🧍 Imperfections réalistes</span>
         <span className="pill">🚫 Negative prompt intégré</span>
-        <span className="pill">📐 Ratios & résolutions</span>
+        <span className="pill">📐 Ratios &amp; résolutions</span>
+        <span className="pill pill-accent">🧑‍🎨 Character Sheet</span>
       </div>
 
       {/* Form */}
